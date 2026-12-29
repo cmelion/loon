@@ -57,7 +57,11 @@ THRUST_POWER_W = 0.5 * RHO_20KM * CD * AREA_M2 * THRUST_MS ** 3 / ETA
 # as ballast in a tank of TANK_KG and vented once full. CHARGE_THRUST=1 makes
 # the propeller draw its power from the battery (on by default with a fuel cell).
 # BLE books the lift gas as helium, so the mass removed per mol is corrected to H2.
+# FUEL_CELL=drop keeps the water as ice ballast like retain, but drops the
+# whole tank at each sunset and whenever superpressure falls below
+# DROP_SP_PA (opt-in; vent and retain are unchanged).
 FUEL_CELL = os.environ.get('FUEL_CELL')
+DROP_SP_PA = float(os.environ.get('DROP_SP_PA', 200))
 VEHICLE = os.environ.get('VEHICLE') or None  # vehicle.py preset applied after the arena is built
 FC_MAX_W, FC_KWH_PER_KG = 400.0, 16.7
 FC_TARGET = float(os.environ.get('FC_TARGET', 0.5))  # top-up level; 0.5 keeps the night pumping limit in force
@@ -124,6 +128,7 @@ def fly(job):
     st.battery_charge = units.Energy(watt_hours=0.95 * BATTERY_WH)
   thrust_steps, china_first, max_lat = 0, None, lat0
   h2_kg, tank_kg, vented_kg = 0.0, 0.0, 0.0
+  dropped_kg, drops, was_night = 0.0, 0, False
   gas0 = None
   min_sp, max_p, polar_steps, dark_steps = 1e9, 0.0, 0, 0
   target, steps, end = None, 0, 'MAX_DAYS'
@@ -182,7 +187,7 @@ def fly(job):
         s.payload_mass += mol * (0.004002602 - 0.002016)  # He-booked mass -> H2
         h2_kg += kg
         water = 9 * kg
-        keep = min(water, TANK_KG - tank_kg) if FUEL_CELL == 'retain' else 0.0
+        keep = min(water, TANK_KG - tank_kg) if FUEL_CELL in ('retain', 'drop') else 0.0
         tank_kg += keep
         s.payload_mass += keep
         vented_kg += water - keep
@@ -198,6 +203,13 @@ def fly(job):
       break
     lat, lon = s.latlng.lat().degrees, s.latlng.lng().degrees
     max_lat = max(max_lat, lat)
+    if FUEL_CELL == 'drop':
+      is_night = s.solar_charging.watts <= 0
+      if tank_kg > 0 and ((is_night and not was_night) or s.superpressure < DROP_SP_PA):
+        s.payload_mass -= tank_kg
+        dropped_kg += tank_kg
+        tank_kg, drops = 0.0, drops + 1
+      was_night = is_night
     if gas0 is None:
       gas0 = s.mols_lift_gas + h2_kg / 0.002016
     min_sp = min(min_sp, s.superpressure)
@@ -248,7 +260,9 @@ def fly(job):
               water_tank_kg=round(tank_kg, 1), water_vented_kg=round(vented_kg, 1),
               min_superpressure_pa=round(min_sp, 0), max_pressure_hpa=round(max_p / 100, 1),
               polar_h=round(polar_steps * STEP_MIN / 60, 1), dark_h=round(dark_steps * STEP_MIN / 60, 1),
-              recover_days=recover_days)
+              recover_days=recover_days,
+              **(dict(water_dropped_kg=round(dropped_kg, 1), water_drops=drops)
+                 if FUEL_CELL == 'drop' else {}))
 
 
 def main():

@@ -37,6 +37,15 @@ Stratospheric trajectory forecasts are usable for roughly 5–7 days, so the
 - **Fiction lever:** a standing fleet of recovery ships that shadows the
   balloon conveyor, or catcher drones that meet gliders mid-descent, so release
   timing never costs coverage.
+- **Update 2026-10-17 (`results/long_mission_recovery.md`):** with cost_model's
+  intact factor kept, the mid case is €12.0k a flight and the 5-day row ~€6.7 B.
+  A glider with a 300 km powered leg (assumed, not costed) recovers all 120
+  flights and lets the 5-day release come ~2.5 days later: 3.37 d useful dwell,
+  ~€3.8 B (measured, `powered_release.py`). Canada-launched 60-day missions with
+  sites in Canada and on Nordic/Atlantic coasts reach 100% of 72 flights at 16 useful
+  days a flight only if the powered leg exists and power failures are seen
+  5 days ahead (84% with neither). Loss bound at n = 72 is ~5%, so 99.9% is not
+  demonstrable from these runs.
 
 ## 2. Descent winds below 13.6 km (A3) — measured, recovery holds
 
@@ -95,6 +104,13 @@ Venting vapour is the right default. The redesigned vehicle carries only about
   darkness.
 - **Fiction lever:** a high-strength film that holds several times today's
   superpressure at today's weight, allowing an overfilled envelope as a fuel tank.
+- **Update 2026-10-17 (`results/long_mission_recovery.md`):** a separate Type IV
+  store (5.5 wt%) buys about 3 winter days per 10 kg of tank on class M (2.2–3.7);
+  a 60-day mission on stored hydrogen needs ~125 kg of tank, beyond a 100 kg
+  payload, so the workable vehicle is ~150 kg payload (+22% envelope cost). An
+  uprated envelope needs +40–60 kg of film (lobe hoop stress), so the fuselage
+  tank is preferred. Dropping fuel-cell water as ice at dusk measured 9.0 days
+  against 9.15 for venting (20 flights): no gain over venting.
 
 ## 6. Balloons drift into the Arctic and polar night (A6) — measured, with a caveat
 

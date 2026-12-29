@@ -1,0 +1,10 @@
+store,rate,kg_h2_per_10kg,kwh_e_per_10kg,days_per_10kg
+Type IV 700 bar (5.5 wt%),winter median 0.17,0.55,9.1575,3.1818681783568827
+Type IV 700 bar (5.5 wt%),winter worst 0.25,0.55,9.1575,2.1651898734177215
+Type IV 700 bar (5.5 wt%),winter best 0.15,0.55,9.1575,3.659248554913295
+Type IV 350 bar (4.0 wt%),winter median 0.17,0.4,6.66,2.3140859478959146
+Type IV 350 bar (4.0 wt%),winter worst 0.25,0.4,6.66,1.5746835443037974
+Type IV 350 bar (4.0 wt%),winter best 0.15,0.4,6.66,2.6612716763005784
+"metal hydride, room temp. (1.5 wt%)",winter median 0.17,0.15,2.4974999999999996,0.8677822304609679
+"metal hydride, room temp. (1.5 wt%)",winter worst 0.25,0.15,2.4974999999999996,0.590506329113924
+"metal hydride, room temp. (1.5 wt%)",winter best 0.15,0.15,2.4974999999999996,0.9979768786127167
